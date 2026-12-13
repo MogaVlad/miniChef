@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
@@ -14,7 +14,7 @@ const passwordRules = [
 ]
 
 export default function SignUpPage() {
-  const { register, user, loading } = useAuth()
+  const { register, loginAsDemo, user, loading } = useAuth()
   const router = useRouter()
 
   const [firstName, setFirstName] = useState('')
@@ -23,11 +23,13 @@ export default function SignUpPage() {
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [error, setError] = useState('')
+  const [confirmEmail, setConfirmEmail] = useState(false)
 
-  if (!loading && user) {
-    router.replace('/')
-    return null
-  }
+  useEffect(() => {
+    if (!loading && user) router.replace('/')
+  }, [loading, user, router])
+
+  if (user) return null
 
   const allRulesPass = passwordRules.every(r => r.test(password))
 
@@ -57,9 +59,9 @@ export default function SignUpPage() {
     }
 
     const result = await register(email.trim(), password, firstName.trim(), lastName.trim())
-    if (result.success) {
-      router.push('/')
-    } else {
+    if (result.confirmEmail) {
+      setConfirmEmail(true)
+    } else if (!result.success) {
       setError(result.error || 'Registration failed.')
     }
   }
@@ -68,7 +70,17 @@ export default function SignUpPage() {
     <main className='bg-gray-200 text-black min-h-[calc(100vh-92.24px-148.94px)] flex items-center justify-center py-12'>
       <div className='bg-white shadow-lg rounded-lg p-8 w-full max-w-md mx-4'>
         <h1 className='text-3xl font-bold text-center mb-2'>Create Account</h1>
-        <p className='text-gray-500 text-center mb-8'>Join miniChef and save your favorite recipes</p>
+        <p className='text-gray-500 text-center mb-6'>Join miniChef and save your favorite recipes</p>
+        {loginAsDemo && (
+          <p className='text-sm text-gray-700 bg-orange-50 border border-orange-200 rounded px-3 py-2 mb-6'>
+            This is a demo: your account stays in this browser and nothing is sent to a server. You don&apos;t need your real email or password.
+          </p>
+        )}
+        {confirmEmail && (
+          <p role='status' className='text-sm text-green-800 bg-green-50 border border-green-200 rounded px-3 py-2 mb-6'>
+            Almost done. Open the link we sent to {email} to activate your account.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
           <div className='flex gap-4'>

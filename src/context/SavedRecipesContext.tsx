@@ -3,6 +3,8 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import { useAuth } from './AuthContext'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase'
+import { RECIPE_EXAMPLES } from '@/lib/examples'
+import { DEMO_USER_ID } from '@/lib/localAccounts'
 
 export interface SavedRecipe {
   id: string
@@ -13,6 +15,8 @@ export interface SavedRecipe {
   category: string
   savedAt: string
   isGenerated?: boolean
+  /** Which of the category's photos to show. */
+  photo?: number
 }
 
 interface SavedRecipesValue {
@@ -26,10 +30,25 @@ const SavedRecipesContext = createContext<SavedRecipesValue | null>(null)
 
 const LOCAL_SAVED_KEY = 'saved_recipes'
 
+/** The demo account starts with two saved recipes, so "My Recipes" isn't empty. */
+function demoRecipes(): SavedRecipe[] {
+  return RECIPE_EXAMPLES.slice(0, 2).map(({ category, recordedAt, recipes: [r] }) => ({
+    id: `demo-${category}`,
+    name: r.name,
+    prepTime: r.prepTime,
+    ingredients: r.ingredients,
+    prepDetails: r.prepDetails,
+    photo: r.photo,
+    category,
+    savedAt: `${recordedAt}T00:00:00.000Z`,
+    isGenerated: true,
+  }))
+}
+
 function getLocalRecipes(userId: string): SavedRecipe[] {
   try {
     const all = JSON.parse(localStorage.getItem(LOCAL_SAVED_KEY) || '{}')
-    return all[userId] || []
+    return all[userId] ?? (userId === DEMO_USER_ID ? demoRecipes() : [])
   } catch { return [] }
 }
 

@@ -6,33 +6,16 @@ import Link from 'next/link'
 import { useAuth } from '@/context/AuthContext'
 import { useSavedRecipes } from '@/context/SavedRecipesContext'
 import { useCommunity, CommunityRecipe } from '@/context/CommunityContext'
-import categoryImages from '@/assets/categoryImages'
+import { categoryPhotos, recipePhoto } from '@/assets/categoryPhotos'
+import { CATEGORIES } from '@/lib/recipes'
+import { formatDate } from '@/lib/formatDate'
+import { isSupabaseConfigured } from '@/lib/supabase'
 
 import community_1 from '../../assets/community/community_1.png'
 import community_2 from '../../assets/community/community_2.png'
 import community_3 from '../../assets/community/community_3.png'
 
-import category_breakfast from '../../assets/category_images/category_breakfast.jpg'
-import category_soups from '../../assets/category_images/category_soups.jpg'
-import category_salads from '../../assets/category_images/category_salads.jpg'
-import category_dinner from '../../assets/category_images/category_dinner.jpg'
-import category_desserts from '../../assets/category_images/category_desserts.jpg'
-import category_quick_and_easy from '../../assets/category_images/category_quick_and_easy.jpg'
-import category_lunch from '../../assets/category_images/category_lunch.jpg'
-import category_vegetarian from '../../assets/category_images/category_vegetarian.jpg'
-
-const CATEGORIES = [
-  { src: category_breakfast, name: 'Breakfast', key: 'breakfast' },
-  { src: category_soups, name: 'Soups', key: 'soups' },
-  { src: category_salads, name: 'Salads', key: 'salads' },
-  { src: category_dinner, name: 'Dinner', key: 'dinner' },
-  { src: category_desserts, name: 'Desserts', key: 'desserts' },
-  { src: category_quick_and_easy, name: 'Quick & Easy', key: 'quick_and_easy' },
-  { src: category_lunch, name: 'Lunch', key: 'lunch' },
-  { src: category_vegetarian, name: 'Vegetarian', key: 'vegetarian' },
-]
-
-const CATEGORY_KEYS = CATEGORIES.map(c => c.key)
+const CATEGORY_KEYS: string[] = CATEGORIES.map(c => c.key)
 
 function PostRecipeForm({ onClose }: { onClose: () => void }) {
   const { user } = useAuth()
@@ -42,12 +25,13 @@ function PostRecipeForm({ onClose }: { onClose: () => void }) {
   const [mode, setMode] = useState<'saved' | 'new'>('new')
   const [selectedSaved, setSelectedSaved] = useState('')
   const [isSelectedGenerated, setIsSelectedGenerated] = useState(false)
+  const [photo, setPhoto] = useState<number | undefined>()
 
   const [name, setName] = useState('')
   const [prepTime, setPrepTime] = useState('')
   const [ingredients, setIngredients] = useState('')
   const [prepDetails, setPrepDetails] = useState('')
-  const [category, setCategory] = useState(CATEGORY_KEYS[0])
+  const [category, setCategory] = useState<string>(CATEGORY_KEYS[0])
   const [photoUrl, setPhotoUrl] = useState('')
   const [error, setError] = useState('')
 
@@ -63,6 +47,7 @@ function PostRecipeForm({ onClose }: { onClose: () => void }) {
       setPrepDetails(r.prepDetails)
       setCategory(CATEGORY_KEYS.includes(r.category) ? r.category : CATEGORY_KEYS[0])
       setIsSelectedGenerated(r.isGenerated ?? false)
+      setPhoto(r.photo)
     }
   }
 
@@ -86,6 +71,7 @@ function PostRecipeForm({ onClose }: { onClose: () => void }) {
       authorId: user.id,
       authorName,
       photoUrl: photoUrl.trim() || undefined,
+      photo: mode === 'saved' ? photo : undefined,
     })
     if (!result.success) {
       setError(result.error || 'Failed to post recipe.')
@@ -151,7 +137,7 @@ function PostRecipeForm({ onClose }: { onClose: () => void }) {
               <label className='font-semibold text-xs text-gray-500'>Category</label>
               <select value={category} onChange={e => setCategory(e.target.value)}
                 className='border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:border-main'>
-                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.name}</option>)}
+                {CATEGORIES.map(c => <option key={c.key} value={c.key}>{c.label}</option>)}
               </select>
             </div>
           </div>
@@ -186,15 +172,14 @@ function PostRecipeForm({ onClose }: { onClose: () => void }) {
 
 function CommunityCard({ recipe }: { recipe: CommunityRecipe }) {
   const { user } = useAuth()
-  const { toggleLike, deleteRecipe, reportRecipe } = useCommunity()
+  const { toggleLike, canLike, deleteRecipe } = useCommunity()
   const { saveRecipe, isRecipeSaved } = useSavedRecipes()
   const [open, setOpen] = useState(false)
-  const [reported, setReported] = useState(false)
 
   const liked = user ? recipe.likes.includes(user.id) : false
   const saved = isRecipeSaved(recipe.name, recipe.category)
   const isAuthor = user ? recipe.authorId === user.id : false
-  const imgSrc = recipe.photoUrl || categoryImages[recipe.category]
+  const imgSrc = recipe.photoUrl || recipePhoto(recipe.category, recipe.photo)
 
   function handleSave() {
     if (!user || saved) return
@@ -204,6 +189,7 @@ function CommunityCard({ recipe }: { recipe: CommunityRecipe }) {
       ingredients: recipe.ingredients,
       prepDetails: recipe.prepDetails,
       category: recipe.category,
+      photo: recipe.photo,
     })
   }
 
@@ -225,7 +211,7 @@ function CommunityCard({ recipe }: { recipe: CommunityRecipe }) {
         <div className='flex justify-between items-start gap-2'>
           <h3 className='text-xl sm:text-2xl font-semibold'>{recipe.name}</h3>
           <span className='text-xs text-gray-400 whitespace-nowrap shrink-0'>
-            {new Date(recipe.postedAt).toLocaleDateString()}
+            {formatDate(recipe.postedAt)}
           </span>
         </div>
         <p className='text-sm text-gray-500'>
@@ -239,11 +225,13 @@ function CommunityCard({ recipe }: { recipe: CommunityRecipe }) {
         <div className='flex gap-2 sm:gap-3 items-center mt-auto flex-wrap'>
           <button
             onClick={() => user && toggleLike(recipe.id, user.id)}
-            disabled={!user}
+            disabled={!user || !canLike(recipe)}
+            aria-label={`${liked ? 'Unlike' : 'Like'} ${recipe.name}`}
+            aria-pressed={liked}
             className={`flex items-center gap-1.5 text-sm font-semibold px-3 py-1.5 rounded border transition-colors ${
               liked
                 ? 'bg-red-50 text-red-500 border-red-200'
-                : user
+                : user && canLike(recipe)
                   ? 'border-gray-300 text-gray-500 hover:border-red-300 hover:text-red-500'
                   : 'border-gray-200 text-gray-300 cursor-default'
             }`}
@@ -279,22 +267,6 @@ function CommunityCard({ recipe }: { recipe: CommunityRecipe }) {
             </button>
           )}
 
-          {user && !isAuthor && recipe.authorId !== 'admin' && (
-            <button
-              onClick={() => {
-                const result = reportRecipe(recipe.id)
-                if (result.success) setReported(true)
-              }}
-              disabled={reported}
-              className={`text-sm font-semibold px-3 sm:px-4 py-1.5 rounded border transition-colors sm:ml-auto ${
-                reported
-                  ? 'bg-gray-200 text-gray-400 border-gray-200 cursor-default'
-                  : 'border-yellow-500 text-yellow-600 hover:bg-yellow-500 hover:text-white'
-              }`}
-            >
-              {reported ? 'Reported' : 'Report'}
-            </button>
-          )}
         </div>
       </div>
     </div>
@@ -339,21 +311,21 @@ export default function CommunityPage() {
               <Image src={community_1} alt='Find recipes' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
               <h3 className='text-main font-semibold text-lg'>Find Recipes</h3>
               <p className='text-center text-gray-600'>
-                Explore the recipes selected by our staff and uploaded by our community members.
+                Browse the example recipes and the ones other people have shared.
               </p>
             </div>
             <div className='flex flex-col items-center gap-4 max-w-[300px]'>
-              <Image src={community_2} alt='Review recipes' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
-              <h3 className='text-main font-semibold text-lg'>Review Recipes</h3>
+              <Image src={community_2} alt='Like recipes' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
+              <h3 className='text-main font-semibold text-lg'>Like Recipes</h3>
               <p className='text-center text-gray-600'>
-                Like and save the dishes proposed by others to help the community grow.
+                Like the ones you enjoy. The most liked appear on the home page.
               </p>
             </div>
             <div className='flex flex-col items-center gap-4 max-w-[300px]'>
               <Image src={community_3} alt='Add recipes' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
               <h3 className='text-main font-semibold text-lg'>Add Recipes</h3>
               <p className='text-center text-gray-600'>
-                Pass on your know-how by proposing your own recipes for everyone to enjoy.
+                Share your own recipe, or one the AI wrote for you.
               </p>
             </div>
           </div>
@@ -371,11 +343,11 @@ export default function CommunityPage() {
                 <button key={cat.key} onClick={() => setActiveCategory(isActive ? null : cat.key)}
                   className='group text-left'>
                   <div className={`relative overflow-hidden rounded-lg shadow-md ring-2 transition-all aspect-[4/3] ${isActive ? 'ring-main' : 'ring-transparent'}`}>
-                    <Image src={cat.src} alt={cat.name} fill
+                    <Image src={categoryPhotos[cat.key][0]} alt='' fill sizes='(min-width: 768px) 240px, 45vw'
                       className='object-cover group-hover:scale-105 transition-transform duration-300' />
                   </div>
                   <h3 className={`text-center font-semibold mt-3 transition-colors ${isActive ? 'text-main' : 'group-hover:text-main'}`}>
-                    {cat.name}
+                    {cat.label}
                   </h3>
                 </button>
               )
@@ -397,7 +369,7 @@ export default function CommunityPage() {
           <div className='flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8'>
             <h2 className='text-2xl md:text-3xl font-semibold'>
               {activeCategory
-                ? `${CATEGORIES.find(c => c.key === activeCategory)?.name} Recipes`
+                ? `${CATEGORIES.find(c => c.key === activeCategory)?.label} Recipes`
                 : 'Community Recipes'}
             </h2>
             {user ? (
@@ -412,6 +384,10 @@ export default function CommunityPage() {
               </Link>
             )}
           </div>
+
+          {!isSupabaseConfigured() && (
+            <p className='text-sm text-gray-600 -mt-4 mb-6'>This is a demo: the recipes you share and like stay in this browser.</p>
+          )}
 
           {filtered.length === 0 ? (
             <div className='text-center py-16'>

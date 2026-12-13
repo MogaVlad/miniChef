@@ -1,0 +1,460 @@
+[
+  {
+    "category": "breakfast",
+    "ingredients": [
+      "eggs",
+      "milk",
+      "flour",
+      "blueberries"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "ok",
+    "recipes": [
+      {
+        "name": "Classic Blueberry Pancakes",
+        "description": "Fluffy, golden pancakes packed with fresh, juicy blueberries.",
+        "prepTime": "20 minutes",
+        "ingredients": [
+          "250g all-purpose flour",
+          "350ml whole milk",
+          "2 large eggs",
+          "150g fresh blueberries"
+        ],
+        "prepDetails": "1. Whisk the eggs and milk together in a medium bowl (2 min).\n2. Gradually incorporate the flour until a smooth batter forms (3 min).\n3. Gently fold in the fresh blueberries (1 min).\n4. Pour portions onto a preheated, greased griddle and cook until bubbles form (10 min).\n5. Flip and cook the other side until golden brown (4 min).",
+        "photo": 2
+      },
+      {
+        "name": "Blueberry Dutch Baby",
+        "description": "A light and airy oven-baked pancake that rises high with a crispy edge.",
+        "prepTime": "25 minutes",
+        "ingredients": [
+          "125g all-purpose flour",
+          "250ml whole milk",
+          "3 large eggs",
+          "100g fresh blueberries"
+        ],
+        "prepDetails": "1. Preheat oven to 220°C with a cast-iron skillet inside (10 min).\n2. Blend the flour, milk, and eggs until completely smooth (2 min).\n3. Carefully remove the hot skillet, drop in the blueberries, and pour the batter over them (2 min).\n4. Bake until the pancake is puffed and golden brown (11 min).",
+        "photo": 0
+      },
+      {
+        "name": "Blueberry Breakfast Crepes",
+        "description": "Delicate, thin French-style pancakes filled with sweetened blueberries.",
+        "prepTime": "30 minutes",
+        "ingredients": [
+          "125g all-purpose flour",
+          "300ml whole milk",
+          "2 large eggs",
+          "200g fresh blueberries"
+        ],
+        "prepDetails": "1. Whisk together the flour, milk, and eggs until a thin, lump-free batter is achieved (5 min).\n2. Let the batter rest at room temperature (10 min).\n3. Cook thin layers of batter on a non-stick pan until the edges set (10 min).\n4. Fill each crepe with fresh blueberries and fold into triangles to serve (5 min).",
+        "photo": 2
+      }
+    ]
+  },
+  {
+    "category": "soups",
+    "ingredients": [
+      "tomatoes",
+      "garlic",
+      "basil",
+      "cream"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "ok",
+    "recipes": [
+      {
+        "name": "Roasted Tomato and Garlic Bisque",
+        "description": "A rich and velvety soup featuring roasted aromatics and fresh garden herbs.",
+        "prepTime": "1 hour",
+        "ingredients": [
+          "1kg plum tomatoes",
+          "1 head garlic",
+          "50g fresh basil",
+          "150ml heavy cream",
+          "30ml extra virgin olive oil",
+          "500ml vegetable broth"
+        ],
+        "prepDetails": "1. Halve the tomatoes and slice the top off the garlic head, drizzling with oil and roasting in a 200C oven until soft (40 min).\n2. Squeeze the roasted garlic cloves out of their skins and transfer them with tomatoes and broth into a large pot (5 min).\n3. Blend the mixture until completely smooth using an immersion blender (5 min).\n4. Stir in the cream over low heat and simmer briefly to combine (5 min).\n5. Finely chiffonade the basil and stir into the soup just before serving (5 min).",
+        "photo": 0
+      },
+      {
+        "name": "Creamy Tomato and Basil Infusion",
+        "description": "A classic, comforting soup that highlights the bright flavor of fresh basil.",
+        "prepTime": "30 minutes",
+        "ingredients": [
+          "800g canned crushed tomatoes",
+          "3 cloves garlic",
+          "30g fresh basil",
+          "100ml heavy cream",
+          "15g butter"
+        ],
+        "prepDetails": "1. Mince the garlic cloves and sauté in butter in a medium saucepan until fragrant (5 min).\n2. Add the crushed tomatoes and bring to a gentle bubble (10 min).\n3. Lower the heat and stir in the heavy cream (5 min).\n4. Remove from heat and stir in whole basil leaves to infuse (5 min).\n5. Blend the soup until silky smooth and serve hot (5 min).",
+        "photo": 4
+      },
+      {
+        "name": "Garlic-Forward Tomato Cream Soup",
+        "description": "An intense, savory soup where pungent garlic meets the sweetness of vine-ripened tomatoes.",
+        "prepTime": "45 minutes",
+        "ingredients": [
+          "1kg fresh vine tomatoes",
+          "6 cloves garlic",
+          "20g fresh basil",
+          "120ml heavy cream",
+          "500ml water"
+        ],
+        "prepDetails": "1. Roughly chop the tomatoes and crush the garlic cloves (10 min).\n2. Simmer tomatoes, garlic, and water in a covered pot until the tomatoes collapse (20 min).\n3. Use a food mill to remove skins and achieve a smooth texture (5 min).\n4. Return liquid to the stove, stir in the cream, and heat through (5 min).\n5. Garnish bowls with fresh basil before serving (5 min).",
+        "photo": 2
+      }
+    ]
+  },
+  {
+    "category": "salads",
+    "ingredients": [
+      "spinach",
+      "cherry tomatoes",
+      "feta",
+      "olives"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "ok",
+    "recipes": [
+      {
+        "name": "Classic Mediterranean Spinach Salad",
+        "description": "A refreshing and vibrant salad featuring crisp spinach, juicy tomatoes, and salty feta.",
+        "prepTime": "10 minutes",
+        "ingredients": [
+          "200g fresh baby spinach",
+          "150g cherry tomatoes",
+          "100g crumbled feta cheese",
+          "50g pitted kalamata olives",
+          "30ml extra virgin olive oil",
+          "15ml lemon juice"
+        ],
+        "prepDetails": "1. Thoroughly wash and dry the baby spinach leaves (3 min).\n2. Halve the cherry tomatoes and slice the olives (3 min).\n3. Whisk the olive oil and lemon juice together in a small bowl to create the dressing (2 min).\n4. Combine all prepared ingredients in a large bowl and gently toss with the dressing and crumbled feta (2 min).",
+        "photo": 2
+      },
+      {
+        "name": "Warm Wilted Spinach and Olive Medley",
+        "description": "A sophisticated warm salad where the spinach is gently wilted with seasoned tomatoes and olives.",
+        "prepTime": "15 minutes",
+        "ingredients": [
+          "250g fresh spinach",
+          "200g cherry tomatoes",
+          "80g feta cheese",
+          "60g sliced black olives",
+          "2 tbsp olive oil",
+          "1 clove minced garlic"
+        ],
+        "prepDetails": "1. Heat olive oil in a large skillet over medium heat and sauté the minced garlic until fragrant (3 min).\n2. Add the cherry tomatoes and cook until they begin to soften and release juices (5 min).\n3. Add the spinach and olives, tossing frequently until the leaves are just wilted (5 min).\n4. Remove from heat and top immediately with the crumbled feta cheese (2 min).",
+        "photo": 3
+      },
+      {
+        "name": "Greek-Style Spinach and Tomato Quinoa Salad",
+        "description": "A hearty grain-based salad packed with fresh greens, olives, and tangy cheese.",
+        "prepTime": "25 minutes",
+        "ingredients": [
+          "150g dry quinoa",
+          "100g fresh baby spinach",
+          "150g cherry tomatoes",
+          "100g crumbled feta",
+          "50g halved olives",
+          "2 tbsp balsamic vinaigrette"
+        ],
+        "prepDetails": "1. Rinse and cook the quinoa in boiling water until fluffy (15 min).\n2. While the quinoa cools, chop the spinach, halve the tomatoes, and prepare the olives (5 min).\n3. Combine the cooled quinoa with the vegetables in a large serving bowl (3 min).\n4. Drizzle with the dressing and fold in the crumbled feta cheese to finish (2 min).",
+        "photo": 0
+      }
+    ]
+  },
+  {
+    "category": "dinner",
+    "ingredients": [
+      "chicken",
+      "rice",
+      "lemon"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "ok",
+    "recipes": [
+      {
+        "name": "Lemon Herb Roasted Chicken and Rice",
+        "description": "A classic, comforting one-pan meal featuring succulent lemon-infused chicken nestled over fluffy rice.",
+        "prepTime": "1 hour",
+        "ingredients": [
+          "800g chicken thighs",
+          "300g long-grain rice",
+          "2 large lemons",
+          "500ml chicken stock",
+          "30g unsalted butter",
+          "2 sprigs fresh thyme"
+        ],
+        "prepDetails": "1. Preheat oven to 200°C and season the chicken thighs with salt and pepper (5 min).\n2. Melt butter in an oven-safe skillet and sear chicken skin-side down until golden (10 min).\n3. Remove chicken, add rice to the skillet to toast lightly, then pour in the chicken stock (5 min).\n4. Squeeze one lemon over the rice, slice the second lemon into rounds, and arrange chicken and lemon slices on top (5 min).\n5. Cover with foil and bake in the oven until the rice is tender and chicken is cooked through (35 min).",
+        "photo": 0
+      },
+      {
+        "name": "Zesty Lemon Chicken Stir-Fry",
+        "description": "A bright and aromatic stir-fry dish perfect for a quick and healthy weeknight dinner.",
+        "prepTime": "30 minutes",
+        "ingredients": [
+          "500g chicken breast strips",
+          "200g jasmine rice",
+          "1 large lemon zested and juiced",
+          "2 tbsp soy sauce",
+          "1 tbsp honey",
+          "15ml vegetable oil"
+        ],
+        "prepDetails": "1. Cook the rice according to package instructions (15 min).\n2. Heat vegetable oil in a wok and sear the chicken strips until browned (7 min).\n3. Whisk together the soy sauce, honey, lemon juice, and zest in a small bowl (2 min).\n4. Pour the sauce mixture over the chicken and simmer until thickened and glossy (3 min).\n5. Serve the lemon chicken immediately over the fluffy cooked rice (3 min).",
+        "photo": 3
+      },
+      {
+        "name": "Creamy Lemon Chicken Risotto",
+        "description": "Indulgent and velvety, this Italian-inspired risotto highlights the clean, refreshing flavor of lemon.",
+        "prepTime": "45 minutes",
+        "ingredients": [
+          "300g arborio rice",
+          "400g chicken breast diced",
+          "1 liter hot chicken broth",
+          "1 large lemon zested",
+          "50g grated parmesan cheese",
+          "40g butter"
+        ],
+        "prepDetails": "1. In a large pan, sauté the diced chicken until cooked through and set aside (8 min).\n2. In the same pan, toast the rice in half the butter until edges are translucent (4 min).\n3. Gradually add the hot broth one ladle at a time, stirring constantly until absorbed (25 min).\n4. Stir in the cooked chicken, remaining butter, parmesan cheese, and lemon zest (5 min).\n5. Cover and let sit for a moment to meld flavors before serving (3 min).",
+        "photo": 6
+      }
+    ]
+  },
+  {
+    "category": "desserts",
+    "ingredients": [
+      "dark chocolate",
+      "raspberries",
+      "butter",
+      "eggs"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "ok",
+    "recipes": [
+      {
+        "name": "Decadent Raspberry Chocolate Lava Cakes",
+        "description": "Rich, molten dark chocolate cakes paired with fresh, tart raspberries for a sophisticated dessert.",
+        "prepTime": "25 minutes",
+        "ingredients": [
+          "100g dark chocolate",
+          "80g unsalted butter",
+          "2 large eggs",
+          "50g fresh raspberries"
+        ],
+        "prepDetails": "1. Preheat oven to 200°C and grease two ramekins (5 min).\n2. Melt the chocolate and butter together over a double boiler until smooth (5 min).\n3. Whisk the eggs and incorporate them into the chocolate mixture until combined (5 min).\n4. Pour the batter into ramekins and bake until the edges are firm but center is soft (8 min).\n5. Garnish with fresh raspberries and serve immediately (2 min).",
+        "photo": 3
+      },
+      {
+        "name": "Dark Chocolate Raspberry Mousse",
+        "description": "A light, airy chocolate mousse balanced by the brightness of fresh raspberries.",
+        "prepTime": "40 minutes",
+        "ingredients": [
+          "150g dark chocolate",
+          "3 large eggs, separated",
+          "30g unsalted butter",
+          "100g fresh raspberries"
+        ],
+        "prepDetails": "1. Melt the chocolate and butter in a heatproof bowl set over simmering water (10 min).\n2. Whisk the egg whites in a clean bowl until stiff peaks form (10 min).\n3. Beat the egg yolks into the slightly cooled chocolate mixture (5 min).\n4. Gently fold the stiff egg whites into the chocolate base until no white streaks remain (10 min).\n5. Portion into glasses, top with raspberries, and chill before serving (5 min).",
+        "photo": 4
+      },
+      {
+        "name": "Rich Chocolate Raspberry Flourless Tart",
+        "description": "A dense, velvety chocolate dessert crustless base studded with juicy raspberries.",
+        "prepTime": "50 minutes",
+        "ingredients": [
+          "200g dark chocolate",
+          "100g unsalted butter",
+          "4 large eggs",
+          "150g fresh raspberries"
+        ],
+        "prepDetails": "1. Preheat the oven to 180°C and line a small cake tin (5 min).\n2. Melt the chocolate and butter together until completely glossy (10 min).\n3. Whisk the eggs until pale and thick, then gently fold into the chocolate mixture (10 min).\n4. Pour half the mixture into the tin, scatter half the raspberries, cover with remaining batter, and top with remaining raspberries (5 min).\n5. Bake until set but slightly wobbling in the center, then allow to cool completely (20 min).",
+        "photo": 1
+      }
+    ]
+  },
+  {
+    "category": "quick_and_easy",
+    "ingredients": [
+      "bread",
+      "avocado",
+      "eggs"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "ok",
+    "recipes": [
+      {
+        "name": "Classic Avocado Toast with Poached Egg",
+        "description": "A nutritious and creamy breakfast staple topped with a perfectly poached egg.",
+        "prepTime": "10 minutes",
+        "ingredients": [
+          "2 slices sourdough bread",
+          "1 ripe avocado",
+          "2 large eggs",
+          "1 tsp lemon juice",
+          "1 pinch red pepper flakes"
+        ],
+        "prepDetails": "1. Toast the bread until golden brown (3 min).\n2. Mash the avocado with the lemon juice in a small bowl (2 min).\n3. Bring a small pot of water to a simmer and poach the eggs (4 min).\n4. Spread the avocado over the toast and top each slice with a poached egg and a sprinkle of pepper flakes (1 min).",
+        "photo": 0
+      },
+      {
+        "name": "Avocado and Scrambled Egg Breakfast Sandwich",
+        "description": "A hearty, quick sandwich featuring fluffy scrambled eggs and sliced avocado.",
+        "prepTime": "8 minutes",
+        "ingredients": [
+          "2 slices whole grain bread",
+          "2 large eggs",
+          "1/2 ripe avocado",
+          "10g butter",
+          "1 pinch sea salt"
+        ],
+        "prepDetails": "1. Whisk the eggs with sea salt and scramble in a pan with the butter (3 min).\n2. Slice the bread and lightly toast (2 min).\n3. Thinly slice the avocado (1 min).\n4. Assemble the sandwich by layering the eggs and avocado between the toasted slices (2 min).",
+        "photo": 4
+      },
+      {
+        "name": "Fried Egg and Avocado Smash Bruschetta",
+        "description": "Crispy bread topped with creamy smashed avocado and a sunny-side-up egg.",
+        "prepTime": "7 minutes",
+        "ingredients": [
+          "1 thick slice rustic bread",
+          "1/2 ripe avocado",
+          "1 large egg",
+          "5ml olive oil"
+        ],
+        "prepDetails": "1. Toast the bread slice until crisp (2 min).\n2. Mash the avocado onto the bread (1 min).\n3. Heat the oil in a pan and cook the egg until the white is set (3 min).\n4. Place the egg carefully on top of the avocado smash (1 min).",
+        "photo": 2
+      }
+    ]
+  },
+  {
+    "category": "lunch",
+    "ingredients": [
+      "tortillas",
+      "turkey",
+      "cheese",
+      "lettuce"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "ok",
+    "recipes": [
+      {
+        "name": "Classic Turkey and Cheese Wrap",
+        "description": "A quick and satisfying lunch wrap featuring deli-sliced turkey and crisp fresh lettuce.",
+        "prepTime": "10 minutes",
+        "ingredients": [
+          "1 large flour tortilla",
+          "100g sliced roast turkey breast",
+          "30g cheddar cheese slices",
+          "20g shredded iceberg lettuce",
+          "15g mayonnaise"
+        ],
+        "prepDetails": "1. Spread the mayonnaise evenly across the center of the tortilla (2 min).\n2. Layer the turkey and cheese on top of the spread (3 min).\n3. Add the shredded lettuce over the meat and cheese (2 min).\n4. Fold in the sides of the tortilla and roll tightly into a cylinder (3 min).",
+        "photo": 0
+      },
+      {
+        "name": "Turkey Cheese Quesadilla",
+        "description": "A warm, melty tortilla filled with savory turkey and gooey melted cheese, served with a side of crunchy lettuce.",
+        "prepTime": "15 minutes",
+        "ingredients": [
+          "2 medium flour tortillas",
+          "80g sliced turkey",
+          "60g shredded mozzarella cheese",
+          "30g crisp romaine lettuce"
+        ],
+        "prepDetails": "1. Place one tortilla in a warm skillet and sprinkle half the cheese over the surface (2 min).\n2. Distribute the sliced turkey evenly over the cheese and cover with the remaining cheese (3 min).\n3. Top with the second tortilla and cook until golden brown on both sides (6 min).\n4. Remove from heat, slice into wedges, and serve alongside the fresh chopped lettuce (4 min).",
+        "photo": 6
+      },
+      {
+        "name": "Turkey Lettuce Roll-Ups",
+        "description": "A low-carb style lunch alternative using flour tortillas as a base with a fresh turkey and cheese salad.",
+        "prepTime": "12 minutes",
+        "ingredients": [
+          "2 flour tortillas",
+          "150g chopped turkey breast",
+          "50g diced Swiss cheese",
+          "40g shredded lettuce",
+          "20g Dijon mustard"
+        ],
+        "prepDetails": "1. In a small bowl, combine the turkey, cheese, and mustard (3 min).\n2. Lay the tortillas flat and divide the lettuce between them (2 min).\n3. Spoon the turkey mixture onto the lettuce bed (2 min).\n4. Roll the tortillas tightly and cut each in half for easy handling (5 min).",
+        "photo": 5
+      }
+    ]
+  },
+  {
+    "category": "vegetarian",
+    "ingredients": [
+      "chickpeas",
+      "sweet potato",
+      "avocado",
+      "rice"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "ok",
+    "recipes": [
+      {
+        "name": "Roasted Sweet Potato and Chickpea Buddha Bowl",
+        "description": "A vibrant and nutrient-dense grain bowl featuring caramelized root vegetables and creamy avocado.",
+        "prepTime": "40 minutes",
+        "ingredients": [
+          "2 large sweet potatoes",
+          "400g canned chickpeas",
+          "1 large ripe avocado",
+          "200g jasmine rice",
+          "30ml extra virgin olive oil",
+          "5g smoked paprika"
+        ],
+        "prepDetails": "1. Preheat oven to 200°C, peel and dice sweet potatoes, and rinse the chickpeas thoroughly (5 min).\n2. Toss potatoes and chickpeas with the olive oil and paprika on a baking sheet and roast until tender (25 min).\n3. Rinse and boil the jasmine rice in 400ml water until fluffy (5 min).\n4. Slice the avocado and assemble the bowls by layering the cooked rice, roasted mixture, and avocado slices (5 min).",
+        "photo": 5
+      },
+      {
+        "name": "Creamy Avocado and Chickpea Rice Salad",
+        "description": "A refreshing, protein-packed chilled salad featuring zesty avocado dressing.",
+        "prepTime": "25 minutes",
+        "ingredients": [
+          "200g brown rice",
+          "200g cooked chickpeas",
+          "2 ripe avocados",
+          "15ml fresh lime juice",
+          "10g fresh cilantro"
+        ],
+        "prepDetails": "1. Cook the brown rice according to package instructions and allow it to cool completely (15 min).\n2. Mash one avocado with the lime juice to create a creamy dressing base (3 min).\n3. Dice the remaining avocado into small cubes (2 min).\n4. Combine the cooled rice, chickpeas, cubed avocado, and dressing in a large bowl, folding in the chopped cilantro to finish (5 min).",
+        "photo": 3
+      },
+      {
+        "name": "Sweet Potato and Chickpea Rice Stew",
+        "description": "A comforting, hearty vegetarian stew that blends earthy chickpeas with sweet potato and rice.",
+        "prepTime": "50 minutes",
+        "ingredients": [
+          "300g sweet potato",
+          "250g cooked chickpeas",
+          "100g basmati rice",
+          "500ml vegetable broth",
+          "1 large avocado"
+        ],
+        "prepDetails": "1. Peel and chop the sweet potato into 2cm cubes (5 min).\n2. Bring the vegetable broth to a simmer in a large pot and add the sweet potato and rice, cooking until the rice is tender (25 min).\n3. Stir in the chickpeas and simmer for an additional 10 minutes to allow flavors to meld (10 min).\n4. Remove from heat and serve topped with generous slices of fresh avocado (10 min).",
+        "photo": 4
+      }
+    ]
+  },
+  {
+    "category": "soups",
+    "ingredients": [
+      "tomatoes",
+      "bricks"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "not_food",
+    "recipes": []
+  },
+  {
+    "category": "vegetarian",
+    "ingredients": [
+      "beef",
+      "carrots"
+    ],
+    "recordedAt": "2026-12-13",
+    "status": "wrong_category",
+    "recipes": []
+  }
+]

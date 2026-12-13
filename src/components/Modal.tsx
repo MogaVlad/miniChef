@@ -1,74 +1,81 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
-import ModalElement from './ModalElement';
-import { useIngredientsContext } from '@/context/IngredientsContext';
+import React, { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
+import { useRouter } from 'next/navigation'
+import { categoryPhotos } from '@/assets/categoryPhotos'
+import { useIngredientsContext } from '@/context/IngredientsContext'
+import { CATEGORIES, readIngredients, type CategoryKey } from '@/lib/recipes'
+import { resultsHref } from '@/lib/examples'
 
-import breakfast from '../assets/category_images/category_breakfast.jpg'
-import soups from '../assets/category_images/category_soups.jpg'
-import dinner from '../assets/category_images/category_dinner.jpg'
-import salads from '../assets/category_images/category_salads.jpg'
-import quick from '../assets/category_images/category_quick_and_easy.jpg'
-import vegetarian from '../assets/category_images/category_vegetarian.jpg'
-import lunch from '../assets/category_images/category_lunch.jpg'
-import desserts from '../assets/category_images/category_desserts.jpg'
-import Link from 'next/link';
-
+/** Step two of the search: pick a category for the ingredients. */
 export default function Modal() {
+  const { ingredients, modalOpen, setModalOpen } = useIngredientsContext()
+  const [selected, setSelected] = useState<CategoryKey | null>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const router = useRouter()
 
-    const [modalClass, setModalClass] = useState('hidden')
-    const [selectedVal, setSelectedVal] = useState('')
-    const { ingredients, modalOpen, setModalOpen }:any = useIngredientsContext()
+  useEffect(() => {
+    if (modalOpen) dialog.current?.showModal()
+    else dialog.current?.close()
+  }, [modalOpen])
 
-    useEffect(()=> {
-        if(modalOpen){
-            openModal();
-        } else{
-            closeModal();
-        }
-    }, [modalOpen])
+  function create() {
+    const read = readIngredients(ingredients)
+    if (!selected || 'error' in read) return
+    setModalOpen(false)
+    router.push(resultsHref(read.ingredients, selected))
+  }
 
-    const closeModal = () => {
-        setModalClass('hidden');
-    }
-    const openModal = () => {
-        setModalClass('fixed')
-    }
-    
-    function handleClick(val:any){
-        setSelectedVal(val);
-    }
+  return (
+    <dialog
+      ref={dialog}
+      onClose={() => setModalOpen(false)}
+      onClick={e => { if (e.target === dialog.current) setModalOpen(false) }}
+      aria-labelledby='category-title'
+      className='m-auto w-[calc(100%-2rem)] max-w-5xl max-h-[92vh] rounded-lg bg-white text-black p-0 backdrop:bg-black/50'
+    >
+      <div className='relative flex flex-col items-center p-4 sm:p-8'>
+        <button
+          onClick={() => setModalOpen(false)}
+          aria-label='Close'
+          className='absolute right-3 top-2 w-10 h-10 text-2xl text-gray-600 hover:text-main'
+        >
+          &times;
+        </button>
+        <h2 id='category-title' className='text-2xl sm:text-4xl font-semibold text-center'>Select your category</h2>
+        <p className='text-gray-600 mt-2 mb-5 text-center break-words max-w-full'>For: {ingredients}</p>
 
-    return (
-        <div className={`${modalClass} left-0 top-0 h-screen w-screen z-20`}>
-            <div onClick={() => { setModalOpen(false) }} className='absolute left-0 top-0 w-screen h-screen bg-black opacity-40'></div>
-            <div className='bg-white relative mt-[2%] sm:mt-[5%] mx-4 sm:container sm:mx-auto z-30 p-4 sm:p-8 max-h-[90vh] overflow-y-auto rounded-lg sm:rounded-none'>
-                <p onClick={() => { setModalOpen(false) }} className='font-bold cursor-pointer absolute right-4 sm:right-6 top-3 sm:top-4 text-lg'>X</p>
-                <div className='flex flex-col items-center'>
-                    <h1 className='text-2xl sm:text-4xl w-full text-center pb-6 sm:pb-8'>Select your category</h1>
-                    <div className='grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 justify-center'>
-                    <ModalElement src={breakfast} func={handleClick} text="Breakfast" val="breakfast" selectedVal={selectedVal}/>
-                    <ModalElement src={soups} func={handleClick} text="Soups" val="soups" selectedVal={selectedVal}/>
-                    <ModalElement src={dinner} func={handleClick} text="Dinner" val="dinner" selectedVal={selectedVal}/>
-                    <ModalElement src={desserts} func={handleClick} text="Desserts" val="desserts" selectedVal={selectedVal}/>
-                    <ModalElement src={salads} func={handleClick} text="Salads" val="salads" selectedVal={selectedVal}/>
-                    <ModalElement src={quick} func={handleClick} text="Quick & Easy" val="quick_and_easy" selectedVal={selectedVal}/>
-                    <ModalElement src={vegetarian} func={handleClick} text="Vegetarian" val="vegetarian" selectedVal={selectedVal}/>
-                    <ModalElement src={lunch} func={handleClick} text="Lunch" val="lunch" selectedVal={selectedVal}/>
-                    </div>
-                    {selectedVal ? (
-                    <Link href={{
-                    pathname: "/results",
-                    query: {
-                        ingredients: ingredients,
-                        selectedCategory: selectedVal
-                    }
-                }} className='mt-6 sm:mt-8 bg-main text-white rounded px-6 sm:px-8 py-2 text-base sm:text-lg'>Create recipe</Link>
-                    ) : (
-                    <span className='mt-6 sm:mt-8 bg-gray-400 text-white rounded px-6 sm:px-8 py-2 text-base sm:text-lg cursor-not-allowed'>Select a category first</span>
-                    )}
-            </div>
+        <div className='grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 w-full max-w-4xl'>
+          {CATEGORIES.map(({ key, label }) => (
+            <button
+              key={key}
+              onClick={() => setSelected(key)}
+              aria-pressed={selected === key}
+              className={`relative group overflow-hidden rounded border-4 aspect-[4/3] md:aspect-square ${selected === key ? 'border-main' : 'border-white'}`}
+            >
+              <Image
+                className='object-cover transition-all duration-300 group-hover:brightness-75'
+                src={categoryPhotos[key][0]}
+                alt=''
+                fill
+                sizes='(min-width: 768px) 220px, 45vw'
+              />
+              <span className={`absolute bottom-3 inset-x-3 py-1.5 rounded-md text-white text-center transition-colors ${selected === key ? 'bg-[#B63C10]' : 'bg-black/70'}`}>
+                {label}
+              </span>
+            </button>
+          ))}
         </div>
-    </div>
+
+        <button
+          onClick={create}
+          disabled={!selected}
+          className='mt-6 bg-main disabled:bg-gray-400 text-white font-semibold rounded px-6 sm:px-8 py-2.5 text-base sm:text-lg disabled:cursor-not-allowed'
+        >
+          {selected ? 'Create recipes' : 'Select a category first'}
+        </button>
+      </div>
+    </dialog>
   )
 }

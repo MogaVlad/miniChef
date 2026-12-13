@@ -11,8 +11,16 @@ import { CommunityProvider } from '@/context/CommunityContext'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'miniChef',
-  description: 'miniChef is an app that generates recipes based on AI',
+  metadataBase: new URL('https://minichef-ai.vercel.app'),
+  title: { default: 'miniChef - AI recipes from your ingredients', template: '%s | miniChef' },
+  description: 'Enter the ingredients you have, pick a category, and AI writes three step-by-step recipes. Includes saved examples and a demo account.',
+  openGraph: {
+    type: 'website',
+    siteName: 'miniChef',
+    title: 'miniChef - Live Demo',
+    description: 'Turn your ingredients into step-by-step recipes. Includes saved examples and a demo account.',
+  },
+  twitter: { card: 'summary_large_image' },
 }
 
 export default function RootLayout({

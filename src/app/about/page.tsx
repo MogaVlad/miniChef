@@ -70,7 +70,7 @@ export default function AboutPage() {
                 <p className='text-lg leading-relaxed text-gray-700'>
                   miniChef was born from a simple idea: cooking should be accessible,
                   creative, and fun. Too often, people stare at a handful of ingredients
-                  and wonder what to make. We built an AI-powered recipe engine that
+                  and wonder what to make. miniChef is an AI-powered recipe engine that
                   turns whatever you have on hand into delicious, step-by-step meals.
                 </p>
                 <p className='text-lg leading-relaxed text-gray-700'>
@@ -81,7 +81,7 @@ export default function AboutPage() {
               </div>
               <div className='md:w-1/2 flex justify-center'>
                 <div className='relative w-full max-w-sm aspect-square rounded-2xl overflow-hidden'>
-                  <Image src={column_photo} alt='Column photo' fill className='object-cover object-center' />
+                  <Image src={column_photo} alt='' fill className='object-cover object-center' />
                 </div>
               </div>
             </div>
@@ -120,27 +120,27 @@ export default function AboutPage() {
             <h2 className='text-2xl md:text-3xl font-semibold mb-8 md:mb-10 text-center'>What Makes Us Different</h2>
             <div className='flex flex-col md:flex-row gap-8 md:gap-10 justify-center items-center'>
               <div className='flex flex-col items-center gap-4 max-w-[300px]'>
-                <Image src={about_1} alt='AI-powered recipes' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
+                <Image src={about_1} alt='' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
                 <h3 className='text-main font-semibold text-lg'>AI-Powered Recipes</h3>
                 <p className='text-center text-gray-600'>
-                  Enter any combination of ingredients and our AI generates
-                  complete, chef-quality recipes in seconds.
+                  Enter any combination of ingredients and the AI generates
+                  complete, step-by-step recipes in seconds.
                 </p>
               </div>
               <div className='flex flex-col items-center gap-4 max-w-[300px]'>
-                <Image src={about_2} alt='Community driven' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
+                <Image src={about_2} alt='' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
                 <h3 className='text-main font-semibold text-lg'>Community Driven</h3>
                 <p className='text-center text-gray-600'>
-                  Share your own recipes, review others&apos; creations, and be part
-                  of a growing network of food enthusiasts.
+                  Share your own recipes, and like and save the ones
+                  other people share.
                 </p>
               </div>
               <div className='flex flex-col items-center gap-4 max-w-[300px]'>
-                <Image src={about_3} alt='Curated categories' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
-                <h3 className='text-main font-semibold text-lg'>Curated Categories</h3>
+                <Image src={about_3} alt='' className='w-[100px] h-[100px] md:w-[120px] md:h-[120px]' />
+                <h3 className='text-main font-semibold text-lg'>Recipes That Fit</h3>
                 <p className='text-center text-gray-600'>
-                  Browse breakfast, soups, salads, desserts and more — each
-                  category hand-picked by our culinary team.
+                  Eight categories, from breakfast to desserts. The AI refuses
+                  ingredients that don&apos;t fit the one you pick.
                 </p>
               </div>
             </div>
@@ -148,18 +148,18 @@ export default function AboutPage() {
         </RevealSection>
       </section>
 
-      {/* Our Team */}
+      {/* Who Built It */}
       <section className='bg-gray-50 py-16'>
         <RevealSection>
           <div className='container mx-auto px-6 max-w-4xl'>
-            <h2 className='text-3xl font-semibold mb-10 text-center'>Our Team</h2>
+            <h2 className='text-3xl font-semibold mb-10 text-center'>Who Built It</h2>
             <div className='flex flex-col items-center text-center'>
               <div className='w-28 h-28 rounded-full bg-main mx-auto mb-4 flex items-center justify-center text-white text-4xl font-semibold'>V</div>
               <h3 className='font-semibold text-xl'>Moga Vlad-Mihai</h3>
-              <p className='text-gray-500 mb-4'>Founder & Full-Stack Engineer</p>
+              <p className='text-gray-500 mb-4'>Computer Science student and developer</p>
               <p className='text-lg leading-relaxed text-gray-700 max-w-xl'>
-                A food lover and engineer based in Romania, passionate about using
-                technology to solve everyday problems in the kitchen.
+                I built the first version during an internship at Cylex in 2023, and rebuilt
+                it in 2026 with a new AI, accounts and a community page.
               </p>
             </div>
           </div>

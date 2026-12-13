@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
+import { formatDate } from '@/lib/formatDate'
 import { useSavedRecipes } from '@/context/SavedRecipesContext'
 
 const passwordRules = [
@@ -122,11 +123,7 @@ export default function ProfilePage() {
     router.push('/')
   }
 
-  const memberSince = new Date(user.createdAt).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
+  const memberSince = formatDate(user.createdAt)
 
   return (
     <main className='bg-gray-200 text-black min-h-[calc(100vh-92.24px-148.94px)]'>
@@ -265,33 +262,6 @@ export default function ProfilePage() {
           )}
         </div>
 
-        {/* Billing */}
-        <div className='bg-white shadow-md rounded-lg p-6'>
-          <div className='flex justify-between items-center mb-5'>
-            <h2 className='text-xl font-semibold'>Billing</h2>
-          </div>
-          <div className='flex flex-col gap-3'>
-            <div className='flex justify-between py-2 border-b border-gray-100'>
-              <span className='text-gray-500 text-sm'>Current Plan</span>
-              <span className='font-semibold text-sm bg-green-100 text-green-700 px-3 py-0.5 rounded-full'>Free</span>
-            </div>
-            <div className='flex justify-between py-2 border-b border-gray-100'>
-              <span className='text-gray-500 text-sm'>Recipes Generated</span>
-              <span className='font-semibold text-sm'>Unlimited</span>
-            </div>
-            <div className='flex justify-between py-2'>
-              <span className='text-gray-500 text-sm'>Payment Method</span>
-              <span className='font-semibold text-sm text-gray-400'>None</span>
-            </div>
-          </div>
-          <div className='mt-5 p-4 bg-gray-50 rounded-lg border border-gray-200'>
-            <p className='text-sm font-semibold mb-1'>miniChef Pro</p>
-            <p className='text-xs text-gray-500 mb-3'>Priority recipe generation, exclusive categories, and more.</p>
-            <button className='text-sm font-semibold text-main border border-main rounded px-4 py-1.5 hover:bg-main hover:text-white transition-colors'>
-              Upgrade
-            </button>
-          </div>
-        </div>
       </div>
     </main>
   )

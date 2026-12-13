@@ -1,22 +1,23 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 
 export default function LoginPage() {
-  const { login, user, loading } = useAuth()
+  const { login, loginAsDemo, user, loading } = useAuth()
   const router = useRouter()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
 
-  if (!loading && user) {
-    router.replace('/')
-    return null
-  }
+  useEffect(() => {
+    if (!loading && user) router.replace('/')
+  }, [loading, user, router])
+
+  if (user) return null
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -77,6 +78,19 @@ export default function LoginPage() {
             Log In
           </button>
         </form>
+
+        {loginAsDemo && (
+          <>
+            <div className='flex items-center gap-3 my-5 text-sm text-gray-500 before:h-px before:flex-1 before:bg-gray-300 after:h-px after:flex-1 after:bg-gray-300'>or</div>
+            <button
+              type='button'
+              onClick={loginAsDemo}
+              className='w-full border-2 border-main text-main font-semibold py-3 rounded hover:bg-main hover:text-white transition-colors'
+            >
+              Continue with a demo account
+            </button>
+          </>
+        )}
 
         <p className='text-center text-gray-500 mt-6'>
           Don&apos;t have an account?{' '}

@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase'
+import { RECIPE_EXAMPLES } from '@/lib/examples'
 import { validateRecipeContent } from '@/lib/moderation'
 
 export interface CommunityRecipe {
@@ -16,6 +17,8 @@ export interface CommunityRecipe {
   postedAt: string
   likes: string[]
   photoUrl?: string
+  /** Which of the category's photos to show when there is no photoUrl. */
+  photo?: number
 }
 
 interface CommunityValue {
@@ -23,7 +26,7 @@ interface CommunityValue {
   postRecipe: (recipe: Omit<CommunityRecipe, 'id' | 'postedAt' | 'likes'>) => Promise<{ success: boolean; error?: string }>
   deleteRecipe: (id: string, userId: string) => void
   toggleLike: (recipeId: string, userId: string) => void
-  reportRecipe: (recipeId: string) => { success: boolean; error?: string }
+  canLike: (recipe: CommunityRecipe) => boolean
   getByCategory: (category: string) => CommunityRecipe[]
   getTopRecipes: (count: number) => CommunityRecipe[]
   reload: () => void
@@ -31,7 +34,7 @@ interface CommunityValue {
 
 const CommunityContext = createContext<CommunityValue | null>(null)
 
-const SEED_RECIPES: CommunityRecipe[] = [
+const WRITTEN_SEEDS: CommunityRecipe[] = [
   {
     id: 'seed-1',
     name: 'French croissant',
@@ -61,7 +64,7 @@ const SEED_RECIPES: CommunityRecipe[] = [
     name: 'Grilled chicken & rice',
     prepTime: '1 hour',
     ingredients: ['2 large chicken breasts (approx. 500g)', '200g basmati rice', '250g fresh string peas', '4 tbsp extra virgin olive oil', '1 tsp smoked paprika'],
-    prepDetails: "1. Pat the chicken dry, rub with 2 tbsp olive oil, paprika, salt, and pepper, then let marinate (15 min).\n2. Rinse the rice under cold water until clear, then bring to a boil in 400ml water and simmer until tender (20 min).\n3. Trim the string peas and steam them until tender-crisp (10 min).\n4. Preheat grill and cook chicken breasts until internal temperature reaches 165°F (10 min).\n5. Let the chicken rest for 5 minutes before slicing, then plate with the rice, peas, and a drizzle of the remaining 2 tbsp olive oil (5 min).",
+    prepDetails: "1. Pat the chicken dry, rub with 2 tbsp olive oil, paprika, salt, and pepper, then let marinate (15 min).\n2. Rinse the rice under cold water until clear, then bring to a boil in 400ml water and simmer until tender (20 min).\n3. Trim the string peas and steam them until tender-crisp (10 min).\n4. Preheat grill and cook chicken breasts until internal temperature reaches 74°C (10 min).\n5. Let the chicken rest for 5 minutes before slicing, then plate with the rice, peas, and a drizzle of the remaining 2 tbsp olive oil (5 min).",
     category: 'dinner',
     authorId: 'admin',
     authorName: 'miniChef AI - shared by Admin',
@@ -80,6 +83,26 @@ const SEED_RECIPES: CommunityRecipe[] = [
     postedAt: '2024-01-01T00:00:00.000Z',
     likes: [],
   },
+]
+
+// The categories without a recipe above get one from the saved examples.
+const SEED_RECIPES: CommunityRecipe[] = [
+  ...WRITTEN_SEEDS,
+  ...RECIPE_EXAMPLES
+    .filter(e => !WRITTEN_SEEDS.some(s => s.category === e.category))
+    .map(({ category, recordedAt, recipes: [r] }) => ({
+      id: `seed-${category}`,
+      name: r.name,
+      prepTime: r.prepTime,
+      ingredients: r.ingredients,
+      prepDetails: r.prepDetails,
+      photo: r.photo,
+      category,
+      authorId: 'admin',
+      authorName: 'miniChef AI - shared by Admin',
+      postedAt: `${recordedAt}T00:00:00.000Z`,
+      likes: [],
+    })),
 ]
 
 function mapRow(r: any): CommunityRecipe {
@@ -117,13 +140,6 @@ function checkNewRecipe(existing: CommunityRecipe[], recipe: NewRecipe): { succe
   )
   if (isDuplicate) return { success: false, error: 'This recipe already exists in the community.' }
   return null
-}
-
-function checkReport(existing: CommunityRecipe[], recipeId: string): { success: boolean; error?: string } {
-  const recipe = existing.find(r => r.id === recipeId)
-  if (!recipe) return { success: false, error: 'Recipe not found.' }
-  if (recipe.authorId === 'admin') return { success: false, error: 'This recipe cannot be reported.' }
-  return { success: true }
 }
 
 // --- Local (demo) mode: used when Supabase isn't configured ---
@@ -187,8 +203,6 @@ function LocalCommunityProvider({ children }: { children: React.ReactNode }) {
     writeLocal(LOCAL_LIKES_KEY, next)
   }, [recipes, likes])
 
-  const reportRecipe = useCallback((recipeId: string) => checkReport(recipes, recipeId), [recipes])
-
   const getByCategory = useCallback((category: string) => {
     return recipes.filter(r => r.category.toLowerCase() === category.toLowerCase())
   }, [recipes])
@@ -198,13 +212,16 @@ function LocalCommunityProvider({ children }: { children: React.ReactNode }) {
   }, [recipes])
 
   return (
-    <CommunityContext.Provider value={{ recipes, postRecipe, deleteRecipe, toggleLike, reportRecipe, getByCategory, getTopRecipes, reload: loadRecipes }}>
+    <CommunityContext.Provider value={{ recipes, postRecipe, deleteRecipe, toggleLike, canLike: () => true, getByCategory, getTopRecipes, reload: loadRecipes }}>
       {children}
     </CommunityContext.Provider>
   )
 }
 
 // --- Supabase mode ---
+// The example recipes aren't in the database, so a like on them can't be stored.
+const isStored = (recipe: CommunityRecipe) => recipe.authorId !== 'admin'
+
 function SupabaseCommunityProvider({ children }: { children: React.ReactNode }) {
   const [recipes, setRecipes] = useState<CommunityRecipe[]>(SEED_RECIPES)
 
@@ -240,15 +257,14 @@ function SupabaseCommunityProvider({ children }: { children: React.ReactNode }) 
         ingredients: recipe.ingredients,
         prep_details: recipe.prepDetails,
         category: recipe.category,
+        photo_url: recipe.photoUrl ?? null,
       })
       .select('*, community_likes(user_id)')
       .single()
 
     if (error) return { success: false, error: error.message }
     if (data) {
-      const mapped = mapRow(data)
-      if (recipe.photoUrl) mapped.photoUrl = recipe.photoUrl
-      setRecipes(prev => [mapped, ...prev])
+      setRecipes(prev => [mapRow(data), ...prev])
     }
     return { success: true }
   }, [recipes])
@@ -260,14 +276,14 @@ function SupabaseCommunityProvider({ children }: { children: React.ReactNode }) 
 
   const toggleLike = useCallback(async (recipeId: string, userId: string) => {
     const recipe = recipes.find(r => r.id === recipeId)
-    if (!recipe) return
+    if (!recipe || !isStored(recipe)) return
     const liked = recipe.likes.includes(userId)
 
-    if (liked) {
-      await getSupabase().from('community_likes').delete().eq('recipe_id', recipeId).eq('user_id', userId)
-    } else {
-      await getSupabase().from('community_likes').insert({ recipe_id: recipeId, user_id: userId })
-    }
+    const table = getSupabase().from('community_likes')
+    const { error } = liked
+      ? await table.delete().eq('recipe_id', recipeId).eq('user_id', userId)
+      : await table.insert({ recipe_id: recipeId, user_id: userId })
+    if (error) return
 
     setRecipes(prev => prev.map(r => {
       if (r.id !== recipeId) return r
@@ -278,8 +294,6 @@ function SupabaseCommunityProvider({ children }: { children: React.ReactNode }) 
     }))
   }, [recipes])
 
-  const reportRecipe = useCallback((recipeId: string) => checkReport(recipes, recipeId), [recipes])
-
   const getByCategory = useCallback((category: string) => {
     return recipes.filter(r => r.category.toLowerCase() === category.toLowerCase())
   }, [recipes])
@@ -289,7 +303,7 @@ function SupabaseCommunityProvider({ children }: { children: React.ReactNode }) 
   }, [recipes])
 
   return (
-    <CommunityContext.Provider value={{ recipes, postRecipe, deleteRecipe, toggleLike, reportRecipe, getByCategory, getTopRecipes, reload: loadRecipes }}>
+    <CommunityContext.Provider value={{ recipes, postRecipe, deleteRecipe, toggleLike, canLike: isStored, getByCategory, getTopRecipes, reload: loadRecipes }}>
       {children}
     </CommunityContext.Provider>
   )

@@ -4,34 +4,34 @@ import React, { useState } from 'react'
 
 const FAQ_ITEMS = [
   {
-    question: 'How does miniChef generate recipes?',
+    question: 'How does miniChef write recipes?',
     answer:
-      'miniChef uses artificial intelligence to analyze the ingredients you provide and generate complete, step-by-step recipes. Simply type your available ingredients into the search bar on the home page and our AI will do the rest.',
+      "You type the ingredients you have and pick a category. Google's Gemini model checks that the ingredients are real food and fit the category, then writes three recipes with quantities and timed steps.",
   },
   {
-    question: 'Is miniChef free to use?',
+    question: 'What is a saved example?',
     answer:
-      'Yes! miniChef is completely free. You can generate unlimited recipes, browse categories, and explore community submissions at no cost.',
+      'A real answer from the AI that was recorded earlier. The examples on the home page open at once, and one is shown when the AI is busy. The page always tells you when you are reading a saved example.',
   },
   {
-    question: 'Can I save my favorite recipes?',
+    question: 'Why was my request refused?',
     answer:
-      'Absolutely. Once you join the community, you can bookmark recipes, leave reviews, and build your personal recipe collection.',
+      'Either something on your list is not food, or the ingredients contradict the category, such as beef in Vegetarian. Change the list or pick another category.',
   },
   {
-    question: 'How do I join the community?',
+    question: 'How many recipes can I ask for?',
     answer:
-      'Click "Enter the Community" on the home page to sign up. Once registered, you can submit your own recipes, review others\' creations, and interact with fellow food enthusiasts.',
+      'Up to 8 requests every 10 minutes. The limit keeps the AI available for everyone.',
   },
   {
-    question: 'What recipe categories are available?',
+    question: 'How do I save or share a recipe?',
     answer:
-      'We offer a wide variety of categories including Breakfast, Soups, Salads, Dinner, Desserts, Quick & Easy, Lunch, and Vegetarian options.',
+      'Log in, then press "Save recipe" on any recipe. Your saved recipes are under My Recipes, where you can also share them with the community. To try it without signing up, use the demo account on the login page.',
   },
   {
-    question: 'Can I submit my own recipes?',
+    question: 'Are the recipes safe to follow?',
     answer:
-      'Yes! Community members can submit their own recipes for others to discover and enjoy. Simply join the community and use the "Add Recipes" feature.',
+      'They are written by AI and nobody has tested them. Check them before you cook, above all for allergies and for the cooking temperature of meat and eggs.',
   },
 ]
 
@@ -61,7 +61,7 @@ export default function HelpPage() {
         <div className='container mx-auto px-6 text-center'>
           <h1 className='text-4xl font-semibold mb-2'>Help & Support</h1>
           <p className='text-xl max-w-2xl mx-auto'>
-            Have a question or need assistance? We&apos;re here to help.
+            How miniChef works, and where to report a problem.
           </p>
         </div>
       </section>
@@ -77,84 +77,18 @@ export default function HelpPage() {
         </div>
       </section>
 
-      <section className='bg-gray-100 py-16'>
-        <div className='container mx-auto px-6 max-w-3xl'>
-          <h2 className='text-3xl font-semibold mb-8 text-center'>Contact Us</h2>
-          <p className='text-lg text-gray-700 text-center mb-10'>
-            Can&apos;t find what you&apos;re looking for? Reach out to us directly
-            and we&apos;ll get back to you as soon as possible.
-          </p>
-          <form className='flex flex-col gap-6'>
-            <div className='flex flex-col sm:flex-row gap-6'>
-              <div className='flex-1'>
-                <label className='block text-sm font-medium mb-2'>Name</label>
-                <input
-                  type='text'
-                  placeholder='Your name'
-                  className='w-full border-2 border-gray-300 rounded px-4 py-3 outline-none focus:border-main transition-colors'
-                />
-              </div>
-              <div className='flex-1'>
-                <label className='block text-sm font-medium mb-2'>Email</label>
-                <input
-                  type='email'
-                  placeholder='your@email.com'
-                  className='w-full border-2 border-gray-300 rounded px-4 py-3 outline-none focus:border-main transition-colors'
-                />
-              </div>
-            </div>
-            <div>
-              <label className='block text-sm font-medium mb-2'>Subject</label>
-              <input
-                type='text'
-                placeholder='What is this about?'
-                className='w-full border-2 border-gray-300 rounded px-4 py-3 outline-none focus:border-main transition-colors'
-              />
-            </div>
-            <div>
-              <label className='block text-sm font-medium mb-2'>Message</label>
-              <textarea
-                rows={5}
-                placeholder='Tell us how we can help...'
-                className='w-full border-2 border-gray-300 rounded px-4 py-3 outline-none focus:border-main transition-colors resize-none'
-              />
-            </div>
-            <button
-              type='button'
-              className='bg-main text-white font-semibold py-3 px-10 rounded self-center border-2 border-main hover:bg-white hover:text-main transition-colors'
-            >
-              Send Message
-            </button>
-          </form>
-        </div>
-      </section>
-
-      <section className='bg-white py-16'>
+      <section className='bg-gray-100 py-12 md:py-16'>
         <div className='container mx-auto px-6 max-w-3xl text-center'>
-          <h2 className='text-3xl font-semibold mb-6'>Other Ways to Reach Us</h2>
-          <div className='flex flex-col sm:flex-row gap-8 sm:gap-10 justify-center items-center'>
-            <div className='flex flex-col items-center gap-2'>
-              <div className='w-16 h-16 rounded-full bg-main flex items-center justify-center text-white text-2xl'>
-                &#9993;
-              </div>
-              <h3 className='font-semibold'>Email</h3>
-              <p className='text-gray-600'>support@minichef.com</p>
-            </div>
-            <div className='flex flex-col items-center gap-2'>
-              <div className='w-16 h-16 rounded-full bg-main flex items-center justify-center text-white text-2xl'>
-                &#9742;
-              </div>
-              <h3 className='font-semibold'>Phone</h3>
-              <p className='text-gray-600'>+40 123 456 789</p>
-            </div>
-            <div className='flex flex-col items-center gap-2'>
-              <div className='w-16 h-16 rounded-full bg-main flex items-center justify-center text-white text-2xl'>
-                &#9899;
-              </div>
-              <h3 className='font-semibold'>Social Media</h3>
-              <p className='text-gray-600'>@minichef on all platforms</p>
-            </div>
-          </div>
+          <h2 className='text-2xl md:text-3xl font-semibold mb-4'>Found a problem?</h2>
+          <p className='text-lg text-gray-600 mb-8'>
+            miniChef is a personal project. Questions and bug reports are welcome on GitHub.
+          </p>
+          <a
+            href='https://github.com/MogaVlad/miniChef/issues'
+            className='inline-block bg-main text-white font-semibold py-3 px-10 rounded border-2 border-main hover:bg-white hover:text-main transition-colors'
+          >
+            Open an issue
+          </a>
         </div>
       </section>
     </main>

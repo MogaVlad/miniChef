@@ -33,7 +33,7 @@ export default function NavBar() {
     return (
         <nav className='bg-white w-full z-50 relative'>
             <section className='flex justify-between mx-auto container items-center px-6 py-2'>
-                <Link href='/'><Image src={logo} alt='logo image' className='h-12 w-auto'/></Link>
+                <Link href='/'><Image src={logo} alt='miniChef home' className='h-12 w-auto'/></Link>
 
                 {/* Mobile hamburger */}
                 <button

@@ -6,7 +6,8 @@ import Link from 'next/link'
 import { useAuth } from '@/context/AuthContext'
 import { useSavedRecipes, SavedRecipe } from '@/context/SavedRecipesContext'
 import { useCommunity } from '@/context/CommunityContext'
-import categoryImages from '@/assets/categoryImages'
+import { recipePhoto } from '@/assets/categoryPhotos'
+import { formatDate } from '@/lib/formatDate'
 
 function SavedCard({ recipe, onRemove, onShare, shared }: { recipe: SavedRecipe; onRemove: () => void; onShare: () => void; shared: boolean }) {
   const [open, setOpen] = useState(false)
@@ -19,16 +20,14 @@ function SavedCard({ recipe, onRemove, onShare, shared }: { recipe: SavedRecipe;
     <div className={`flex flex-col sm:flex-row gap-4 p-4 bg-white shadow-md ${cardBorder}`}>
       <Image
         className='w-full h-[200px] sm:w-[200px] sm:h-[200px] object-cover'
-        src={categoryImages[recipe.category]}
-        alt={recipe.name}
-        width={300}
-        height={300}
+        src={recipePhoto(recipe.category, recipe.photo)}
+        alt=''
       />
       <div className='flex flex-col gap-3 sm:gap-4 w-full p-2 sm:p-4'>
         <div className='flex justify-between items-start'>
           <h2 className='text-2xl sm:text-3xl font-semibold'>{recipe.name}</h2>
           <span className='text-sm text-gray-400 whitespace-nowrap'>
-            {new Date(recipe.savedAt).toLocaleDateString()}
+            {formatDate(recipe.savedAt)}
           </span>
         </div>
         <p className='text-base sm:text-xl font-semibold'>Preparation time: {recipe.prepTime}</p>
@@ -86,6 +85,7 @@ export default function SavedPage() {
       ingredients: recipe.ingredients,
       prepDetails: recipe.prepDetails,
       category: recipe.category,
+      photo: recipe.photo,
       authorId: user.id,
       authorName,
     })
@@ -117,7 +117,7 @@ export default function SavedPage() {
             <span className='text-6xl'>&#128274;</span>
             <h2 className='text-2xl font-semibold text-gray-700'>Sign in to save recipes</h2>
             <p className='text-lg text-gray-500 text-center max-w-md'>
-              Create an account or log in to save your favorite recipes and access them anytime from any device.
+              Create an account or log in to keep your favorite recipes in one place.
             </p>
             <div className='flex gap-4'>
               <Link

@@ -17,14 +17,14 @@ export default function EnterTheCommunity() {
       <section className='container mx-auto p-4 items-center justify-center'>
         <h2 className='text-center text-2xl mb-6 font-semibold'>Enter the community</h2>
         <div className='flex flex-col md:flex-row gap-8 md:gap-10 justify-center items-center mt-[30px]'>
-          <CommunityElement src={community_1} title="Find recipes" text="Explore the recipes selected by our staff uploaded by our community" />
-          <CommunityElement src={community_2} title="Review recipes" text="Evaluate and comment on the dishes proposed by others" />
-          <CommunityElement src={community_3} title="Add recipes" text="Pass on your know-how by proposing your recipes" />
+          <CommunityElement src={community_1} title="Find recipes" text="Browse the example recipes and the ones other people have shared" />
+          <CommunityElement src={community_2} title="Like recipes" text="The most liked recipes appear at the top of this page" />
+          <CommunityElement src={community_3} title="Add recipes" text="Share your own recipe, or one the AI wrote for you" />
         </div>
         <div className='text-center mt-10'>
           <p className='text-gray-600 mb-4'>
             {recipes.length > 0
-              ? `${recipes.length} recipe${recipes.length !== 1 ? 's' : ''} shared by the community`
+              ? `${recipes.length} recipe${recipes.length !== 1 ? 's' : ''} to explore`
               : 'Be the first to share a recipe!'
             }
           </p>

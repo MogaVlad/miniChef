@@ -43,6 +43,7 @@ create table public.saved_recipes (
   ingredients text[] not null,
   prep_details text not null,
   category text not null,
+  is_generated boolean not null default false,
   saved_at timestamptz default now(),
   unique (user_id, name, category)
 );
@@ -62,6 +63,7 @@ create table public.community_recipes (
   ingredients text[] not null,
   prep_details text not null,
   category text not null,
+  photo_url text,
   posted_at timestamptz default now()
 );
 

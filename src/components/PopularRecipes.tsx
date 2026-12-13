@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useAuth } from '@/context/AuthContext'
 import { useSavedRecipes } from '@/context/SavedRecipesContext'
 import { useCommunity, CommunityRecipe } from '@/context/CommunityContext'
-import categoryImages from '@/assets/categoryImages'
+import { recipePhoto } from '@/assets/categoryPhotos'
 
 export default function PopularRecipes() {
   const { user } = useAuth()
@@ -20,7 +20,7 @@ export default function PopularRecipes() {
 
   const r: CommunityRecipe = topRecipes[active] ?? topRecipes[0]
   const saved = isRecipeSaved(r.name, r.category)
-  const imgSrc = r.photoUrl || categoryImages[r.category]
+  const imgSrc = r.photoUrl || recipePhoto(r.category, r.photo)
 
   function handleSave() {
     if (!user || saved) return
@@ -30,6 +30,7 @@ export default function PopularRecipes() {
       ingredients: r.ingredients,
       prepDetails: r.prepDetails,
       category: r.category,
+      photo: r.photo,
     })
   }
 
@@ -88,12 +89,10 @@ export default function PopularRecipes() {
               <p className='text-sm md:text-lg line-clamp-2 md:line-clamp-none'>
                 <span className='font-semibold'>Ingredients:</span> {r.ingredients.join(', ')}
               </p>
-              {open ? (
+              {open && (
                 <p className='max-w-3xl font-semibold text-sm md:text-base whitespace-pre-line'>
                   {r.prepDetails}
                 </p>
-              ) : (
-                <p className='text-sm md:text-base text-gray-600 hidden md:block'>{r.ingredients.slice(0, 3).join(', ')}...</p>
               )}
               <div className='flex flex-wrap gap-2 md:gap-3 self-end items-center mt-2'>
                 {!user ? (

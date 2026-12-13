@@ -3,6 +3,10 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase'
 import type { User as SupabaseUser } from '@supabase/supabase-js'
+import {
+  checkPassword, createDemoAccount, readAccounts, readSession, upgradeOldAccounts, withPassword, writeAccounts, writeSession,
+  type LocalAccount,
+} from '@/lib/localAccounts'
 
 export interface User {
   id: string
@@ -16,7 +20,10 @@ interface AuthValue {
   user: User | null
   loading: boolean
   login: (email: string, password: string) => Promise<{ success: boolean; error?: string }>
-  register: (email: string, password: string, firstName: string, lastName: string) => Promise<{ success: boolean; error?: string }>
+  /** Only there when accounts live in this browser. */
+  loginAsDemo?: () => void
+  /** `confirmEmail` means the account exists but the link in the email has to be opened first. */
+  register: (email: string, password: string, firstName: string, lastName: string) => Promise<{ success: boolean; error?: string; confirmEmail?: boolean }>
   logout: () => Promise<void>
   updateProfile: (fields: Partial<Pick<User, 'firstName' | 'lastName'>>) => Promise<{ success: boolean; error?: string }>
   changePassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; error?: string }>
@@ -24,41 +31,10 @@ interface AuthValue {
 
 const AuthContext = createContext<AuthValue | null>(null)
 
-// --- localStorage mock auth ---
+// --- Accounts in this browser, used when Supabase isn't set up ---
 
-const LOCAL_USERS_KEY = 'mock_auth_users'
-const LOCAL_SESSION_KEY = 'mock_auth_session'
-
-interface StoredUser {
-  id: string
-  email: string
-  password: string
-  firstName: string
-  lastName: string
-  createdAt: string
-}
-
-function getStoredUsers(): StoredUser[] {
-  try {
-    return JSON.parse(localStorage.getItem(LOCAL_USERS_KEY) || '[]')
-  } catch { return [] }
-}
-
-function saveStoredUsers(users: StoredUser[]) {
-  localStorage.setItem(LOCAL_USERS_KEY, JSON.stringify(users))
-}
-
-function getSession(): string | null {
-  return localStorage.getItem(LOCAL_SESSION_KEY)
-}
-
-function setSession(userId: string | null) {
-  if (userId) localStorage.setItem(LOCAL_SESSION_KEY, userId)
-  else localStorage.removeItem(LOCAL_SESSION_KEY)
-}
-
-function toUser(stored: StoredUser): User {
-  return { id: stored.id, email: stored.email, firstName: stored.firstName, lastName: stored.lastName, createdAt: stored.createdAt }
+function toUser({ id, email, firstName, lastName, createdAt }: LocalAccount): User {
+  return { id, email, firstName, lastName, createdAt }
 }
 
 function LocalAuthProvider({ children }: { children: React.ReactNode }) {
@@ -66,68 +42,67 @@ function LocalAuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    const sessionId = getSession()
-    if (sessionId) {
-      const found = getStoredUsers().find(u => u.id === sessionId)
-      if (found) setUser(toUser(found))
-    }
-    setLoading(false)
+    upgradeOldAccounts().catch(() => {}).then(() => {
+      const account = readSession()
+      if (account) setUser(toUser(account))
+      setLoading(false)
+    })
+  }, [])
+
+  const enter = useCallback((account: LocalAccount) => {
+    writeSession(account.id)
+    setUser(toUser(account))
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {
-    const users = getStoredUsers()
-    const found = users.find(u => u.email === email)
-    if (!found) return { success: false, error: 'No account found with this email.' }
-    if (found.password !== password) return { success: false, error: 'Incorrect password.' }
-    setSession(found.id)
-    setUser(toUser(found))
+    const account = readAccounts().find(a => a.email.toLowerCase() === email.toLowerCase())
+    if (!account || !(await checkPassword(account, password))) {
+      return { success: false, error: 'Wrong email or password.' }
+    }
+    enter(account)
     return { success: true }
-  }, [])
+  }, [enter])
+
+  const loginAsDemo = useCallback(() => enter(createDemoAccount()), [enter])
 
   const register = useCallback(async (email: string, password: string, firstName: string, lastName: string) => {
-    const users = getStoredUsers()
-    if (users.find(u => u.email === email)) return { success: false, error: 'An account with this email already exists.' }
-    const newUser: StoredUser = {
-      id: crypto.randomUUID(),
-      email, password, firstName, lastName,
-      createdAt: new Date().toISOString(),
+    if (readAccounts().some(a => a.email.toLowerCase() === email.toLowerCase())) {
+      return { success: false, error: 'An account with this email already exists.' }
     }
-    saveStoredUsers([...users, newUser])
-    setSession(newUser.id)
-    setUser(toUser(newUser))
+    const account = await withPassword({
+      id: crypto.randomUUID(), email, firstName, lastName, createdAt: new Date().toISOString(),
+    }, password)
+    writeAccounts([...readAccounts(), account])
+    enter(account)
     return { success: true }
-  }, [])
+  }, [enter])
 
   const logout = useCallback(async () => {
-    setSession(null)
+    writeSession(null)
     setUser(null)
   }, [])
 
   const updateProfile = useCallback(async (fields: Partial<Pick<User, 'firstName' | 'lastName'>>) => {
-    if (!user) return { success: false, error: 'Not logged in.' }
-    const users = getStoredUsers()
-    const idx = users.findIndex(u => u.id === user.id)
-    if (idx === -1) return { success: false, error: 'User not found.' }
-    if (fields.firstName !== undefined) users[idx].firstName = fields.firstName
-    if (fields.lastName !== undefined) users[idx].lastName = fields.lastName
-    saveStoredUsers(users)
-    setUser(toUser(users[idx]))
+    const account = readAccounts().find(a => a.id === user?.id)
+    if (!account) return { success: false, error: 'Not logged in.' }
+    const updated = { ...account, ...fields }
+    writeAccounts(readAccounts().map(a => a.id === updated.id ? updated : a))
+    setUser(toUser(updated))
     return { success: true }
   }, [user])
 
   const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
-    if (!user) return { success: false, error: 'Not logged in.' }
-    const users = getStoredUsers()
-    const idx = users.findIndex(u => u.id === user.id)
-    if (idx === -1) return { success: false, error: 'User not found.' }
-    if (users[idx].password !== currentPassword) return { success: false, error: 'Current password is incorrect.' }
-    users[idx].password = newPassword
-    saveStoredUsers(users)
+    const account = readAccounts().find(a => a.id === user?.id)
+    if (!account) return { success: false, error: 'Not logged in.' }
+    if (!account.hash) return { success: false, error: 'The demo account has no password.' }
+    if (!(await checkPassword(account, currentPassword))) return { success: false, error: 'Current password is incorrect.' }
+    const updated = await withPassword(account, newPassword)
+    writeAccounts(readAccounts().map(a => a.id === updated.id ? updated : a))
     return { success: true }
   }, [user])
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateProfile, changePassword }}>
+    <AuthContext.Provider value={{ user, loading, login, loginAsDemo, register, logout, updateProfile, changePassword }}>
       {children}
     </AuthContext.Provider>
   )
@@ -200,10 +175,8 @@ function SupabaseAuthProvider({ children }: { children: React.ReactNode }) {
       options: { data: { first_name: firstName, last_name: lastName } },
     })
     if (error) return { success: false, error: error.message }
-    if (data.user && data.session) {
-      const profile = await fetchProfile(data.user)
-      setUser(profile)
-    }
+    if (!data.user || !data.session) return { success: true, confirmEmail: true }
+    setUser(await fetchProfile(data.user))
     return { success: true }
   }, [])
 
