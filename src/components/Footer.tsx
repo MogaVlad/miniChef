@@ -7,9 +7,9 @@ import logo from '../assets/logo.png'
 export default function Footer() {
   return (
     <footer className='w-full bg-white'>
-        <section className='container mx-auto p-4 px-6'>
+        <section className='px-4 sm:px-8 py-4'>
             <section className='flex flex-col sm:flex-row justify-between items-center gap-4'>
-                <Link href='/'><Image src={logo} alt='miniChef home' className='h-12 w-auto'></Image></Link>
+                <Link href='/' className='shrink-0 sm:-ml-2'><Image src={logo} alt='miniChef home' className='h-12 w-auto'></Image></Link>
                 <section className='flex flex-col sm:flex-row justify-between items-center gap-4 sm:gap-6'>
                     <div className='flex flex-wrap justify-center gap-4 sm:gap-6'>
                         <Link href='/about'  className='hover:text-main text-sm sm:text-base'>About Us</Link>

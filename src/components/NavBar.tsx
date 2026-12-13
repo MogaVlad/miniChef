@@ -25,6 +25,17 @@ export default function NavBar() {
         return () => document.removeEventListener('mousedown', handleClickOutside)
     }, [])
 
+    // The phone menu has no place in a wide window, so close it when the window grows.
+    useEffect(() => {
+        const wide = window.matchMedia('(min-width: 768px)')
+        const closeMenus = () => {
+            setDropdownOpen(false)
+            setMobileMenuOpen(false)
+        }
+        wide.addEventListener('change', closeMenus)
+        return () => wide.removeEventListener('change', closeMenus)
+    }, [])
+
     useEffect(() => {
         setDropdownOpen(false)
         setMobileMenuOpen(false)
@@ -32,14 +43,15 @@ export default function NavBar() {
 
     return (
         <nav className='bg-white w-full z-50 relative'>
-            <section className='flex justify-between mx-auto container items-center px-6 py-2'>
-                <Link href='/'><Image src={logo} alt='miniChef home' className='h-12 w-auto'/></Link>
+            <section className='flex justify-between items-center px-4 sm:px-8 py-2'>
+                <Link href='/' className='shrink-0 -ml-2'><Image src={logo} alt='miniChef home' className='h-12 w-auto'/></Link>
 
                 {/* Mobile hamburger */}
                 <button
                     onClick={() => setMobileMenuOpen(prev => !prev)}
-                    className='md:hidden flex flex-col gap-1.5 p-2'
+                    className='md:hidden flex flex-col gap-1.5 p-2 -mr-2'
                     aria-label='Toggle menu'
+                    aria-expanded={mobileMenuOpen}
                 >
                     <span className={`block w-6 h-0.5 bg-black transition-transform ${mobileMenuOpen ? 'rotate-45 translate-y-2' : ''}`}/>
                     <span className={`block w-6 h-0.5 bg-black transition-opacity ${mobileMenuOpen ? 'opacity-0' : ''}`}/>
@@ -81,7 +93,7 @@ export default function NavBar() {
                                         My Recipes
                                     </Link>
                                     <div className='border-t border-gray-100 mt-1 pt-1'>
-                                        <SignOutButton />
+                                        <SignOutButton className='px-4 py-2 text-sm hover:bg-gray-50' />
                                     </div>
                                 </div>
                             )}
@@ -100,14 +112,14 @@ export default function NavBar() {
             {/* Mobile menu */}
             {mobileMenuOpen && (
                 <section className='md:hidden absolute top-full left-0 w-full bg-white shadow-lg border-t border-gray-100 z-50'>
-                    <div className='flex flex-col px-6 py-4 gap-4'>
+                    <div className='flex flex-col px-4 sm:px-8 py-4 gap-4'>
                         {pathname !== '/' && <Link href='/' className='hover:text-main py-2'>Home</Link>}
                         <Link href='/community' className='hover:text-main py-2'>Community</Link>
                         <Link href='/saved' className='hover:text-main py-2'>My Recipes</Link>
                         {user ? (
                             <>
                                 <Link href='/profile' className='hover:text-main py-2'>My Profile</Link>
-                                <SignOutButton />
+                                <SignOutButton className='py-2' />
                             </>
                         ) : (
                             <Link
@@ -124,7 +136,7 @@ export default function NavBar() {
     )
 }
 
-function SignOutButton() {
+function SignOutButton({ className }: { className: string }) {
     const { logout } = useAuth()
     const router = useRouter()
 
@@ -136,7 +148,7 @@ function SignOutButton() {
     return (
         <button
             onClick={handleSignOut}
-            className='block w-full text-left px-4 py-2 text-sm text-red-500 hover:bg-gray-50 transition-colors'
+            className={`block w-full text-left text-red-500 transition-colors ${className}`}
         >
             Sign Out
         </button>
