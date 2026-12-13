@@ -32,7 +32,7 @@ export default function Footer() {
                     </section>
                 </section>
             </section>
-            <p className='text-center text-sm mt-4'> Copyright © miniChef. All rights reserved</p>
+            <p className='text-center text-sm mt-4'> Copyright © miniChef. Licensed under GPL-3.0</p>
         </section>
     </footer>
   )
