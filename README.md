@@ -1,115 +1,135 @@
-# miniChef
+<p align="center">
+  <img src="src/assets/logo.png" alt="miniChef" width="300">
+</p>
 
-A web application that generates recipes based on user-provided ingredients and a selected food category. Powered by Google Gemini AI, the app validates ingredient-category compatibility and returns detailed, step-by-step recipes with realistic preparation times.
+<p align="center">
+  Enter the ingredients you have, pick a category, and AI writes three step-by-step recipes.
+</p>
 
-## About
+<p align="center">
+  <a href="https://minichef-ai.vercel.app"><b>Try the live demo</b></a>
+</p>
 
-This project was originally built in **August 2023** during a web development internship at **Cylex**. In **May 2026**, it was upgraded to current standards — migrating to the Gemini AI API, improving prompt engineering for better recipe validation, refining the UI/UX, adding authentication (with a localStorage fallback for offline use), a Supabase backend, a community recipe-sharing system with content moderation, and account-based recipe saving.
+<p align="center">
+  <a href="https://github.com/MogaVlad/miniChef/actions/workflows/ci.yml"><img src="https://github.com/MogaVlad/miniChef/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+</p>
+
+![The home page, with a box for the ingredients and links to saved examples](docs/home.jpg)
+
+## Try it in a minute
+
+1. Open the [live demo](https://minichef-ai.vercel.app) and click one of the examples under the search box. They are real AI answers that were saved, so they open at once.
+2. Type your own ingredients to get new recipes. Try adding "bricks" to see a request refused.
+3. On the login page, choose **Continue with a demo account** to save recipes and share them on the Community page.
 
 ## Features
 
-- **AI Recipe Generation** — Enter ingredients and a category to get complete, step-by-step recipes
-- **Authentication** — Sign up and log in with email/password (Supabase Auth), with a localStorage fallback when no `.env` is configured
-- **User Profiles** — View and edit profile details, change password with validation rules
-- **Save Recipes** — Save your favorite generated or community recipes to a personal collection (Supabase-backed, with a localStorage fallback)
-- **Community** — Share recipes with the community, browse by category, like, save, and report other users' recipes
-- **Content Moderation** — Blacklisted-term validation prevents inappropriate recipes from being posted
-- **Photo Attachment** — Authors of custom (non-AI) recipes can attach a photo URL
-- **AI Author Attribution** — AI-generated recipes shared to the community are credited as "miniChef AI - shared by [user]"
-- **Popular Recipes** — Home page carousel dynamically shows the top 4 most-liked community recipes
-- **Duplicate Prevention** — Identical recipes cannot be posted to the community twice
-- **Browse Categories** — Breakfast, Soups, Salads, Dinner, Desserts, Quick Meals, Lunchbox, and Vegetarian
-- **Billing Section** — Profile page includes plan info and upgrade placeholder
-- **Fully Responsive** — Mobile-first design with hamburger navigation, stacked layouts, and adaptive grids across all pages
+- **Recipes from your ingredients:** three recipes at a time, with quantities, timed steps and a total time.
+- **Requests that make sense:** the AI refuses things that aren't food, and ingredients that contradict the category, such as beef in Vegetarian.
+- **Saved recipes:** keep the recipes you like in your account.
+- **Community page:** share a recipe, filter by category, and like or save what others posted. The most liked recipes appear on the home page.
+- **Moderation:** recipes with blocked words, and exact copies of existing recipes, can't be posted.
+- **Works on phones** and with the keyboard.
 
-## Tech Stack
+| Pick a category | Read the recipe |
+| --- | --- |
+| ![Eight categories to choose from](docs/categories.jpg) | ![A tomato soup recipe with its ingredients and steps](docs/recipes.jpg) |
 
-- **Framework:** Next.js 13 (App Router)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **AI:** Google Gemini (via Google Generative AI SDK)
-- **Backend:** Supabase (PostgreSQL database + Auth)
+## How it works
 
-## Project Structure
-
-```
-src/
-├── app/
-│   ├── api/generate-recipes/   # AI recipe generation endpoint
-│   ├── about/                  # About Us page
-│   ├── community/              # Community recipe feed with sharing, likes, and category filtering
-│   ├── help/                   # Help & Support (FAQ + Contact)
-│   ├── login/                  # Log in page
-│   ├── signup/                 # Sign up page with password validation
-│   ├── profile/                # User profile (edit name, change password, billing, sign out)
-│   ├── results/                # Generated recipes display
-│   ├── saved/                  # Saved recipes collection (account-based)
-│   ├── terms/                  # Terms & Privacy page
-│   ├── layout.tsx              # Root layout (providers, NavBar, Footer)
-│   └── page.tsx                # Home page
-├── assets/
-│   ├── category_images/        # Category thumbnails and recipe images
-│   ├── community/              # Community section illustrations
-│   ├── social/                 # Social media icons
-│   └── categoryImages.ts       # Category image map for dynamic lookups
-├── components/                 # Reusable UI components
-├── context/                    # React contexts (Auth, SavedRecipes, Community, Ingredients)
-└── lib/
-    ├── moderation.ts           # Blacklist-based content validation
-    └── supabase.ts             # Supabase client initialization
+```mermaid
+flowchart LR
+  A[Ingredients and category] --> B{Valid request?}
+  B -- no --> C[Error message]
+  B -- yes --> D{Saved example?}
+  D -- yes --> E[Saved recipes, labelled as saved]
+  D -- no --> F[Gemini]
+  F -- recipes --> G[Checked and shown]
+  F -- refused --> H[Reason shown]
+  F -- unavailable --> I[Example from the same category, labelled]
 ```
 
-## Getting Started
+- The server checks and limits the input, then sends it to Gemini separately from the instructions, so text typed as an "ingredient" isn't mixed with the app's own rules.
+- Gemini has to answer in a fixed JSON format. The server checks the format and adds up the step times itself, so the total always matches the steps.
+- If the first model is overloaded, the app tries again and then uses a second one. If both fail, it shows a saved example and says that it isn't based on your ingredients.
+- Each visitor gets 8 AI requests every 10 minutes. The count is kept in the server's memory, so it slows down heavy use but isn't a strict limit.
 
-1. Clone the repository
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-3. Run the development server:
-   ```bash
-   npm run dev
-   ```
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
+### Accounts
 
-> **Note:** The app works locally without a `.env` file — authentication falls back to localStorage, and the community uses seed data. AI recipe generation and Supabase persistence require the environment variables below.
+miniChef can keep its data in two places:
 
-### Optional: Full Backend Setup
+| | Without Supabase (the live demo) | With Supabase |
+| --- | --- | --- |
+| Accounts | In your browser, with the password stored as a salted hash | Supabase Auth |
+| Recipes, posts and likes | In your browser, visible only to you | PostgreSQL, shared between users |
+| Who can change what | Only you use that browser | Row Level Security rules on all four tables |
 
-1. **Set up Supabase:**
-   - Create a free project at [supabase.com](https://supabase.com)
-   - Go to **SQL Editor** and run the contents of `supabase-schema.sql`
-   - Go to **Settings → API** and copy the **Project URL** and **anon/public key**
-2. Create a `.env` file in the root directory:
-   ```
-   GEMINI_KEY=your_gemini_api_key
-   NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
-   ```
+## Tech stack
 
-## Database Schema
+Next.js 16, React 19, TypeScript, Tailwind CSS, Google Gemini, Supabase (optional), Vitest, GitHub Actions, Vercel
 
-The Supabase database consists of four tables (defined in `supabase-schema.sql`):
+## Run it on your computer
 
-- **profiles** — User first/last name, auto-created on sign-up via a database trigger
-- **saved_recipes** — Per-user saved recipes with a unique constraint on (user, name, category)
-- **community_recipes** — Shared recipes visible to all users
-- **community_likes** — Like tracking with a composite primary key (recipe, user)
+You need [Node.js 24](https://nodejs.org).
 
-All tables use Row Level Security (RLS) to ensure users can only modify their own data.
+```powershell
+git clone https://github.com/MogaVlad/miniChef.git
+cd miniChef
+npm install
+npm run dev
+```
+
+Then open http://localhost:3000. The saved examples, accounts and community work without any setup.
+
+To get new recipes, create a key in [Google AI Studio](https://aistudio.google.com/apikey) and put it in a file called `.env`:
+
+```
+GEMINI_KEY=your_key
+```
+
+<details>
+<summary><b>Connect a Supabase database (optional)</b></summary>
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Run [`supabase-schema.sql`](supabase-schema.sql) in its SQL Editor. It creates the four tables and their access rules.
+3. Copy the project URL and the anon key from the project's API settings into `.env`:
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key
+```
+
+</details>
+
+### Checks
+
+```powershell
+npm run lint
+npm test
+npm run build
+```
+
+The tests use a stand-in for Gemini, so they need no key. `npm run record` asks the real model for any saved example that is missing from [`saved-recipes.json`](src/data/saved-recipes.json).
+
+## Where things are
+
+| Folder | What it holds |
+| --- | --- |
+| `src/app` | The pages, and the recipe endpoint in `api/generate-recipes` |
+| `src/components` | The parts the pages share |
+| `src/context` | Accounts, saved recipes and the community, each with a browser version and a Supabase version |
+| `src/lib` | The prompt, the checks on recipes, the request limit and moderation |
+| `src/data` | The saved examples |
+| `tests` | The tests |
+
+## About the project
+
+I designed and built miniChef on my own. The first version comes from my web development internship at **Cylex** in August 2023. In 2026 I rebuilt it with Gemini, accounts, saved recipes, the community page, tests and this demo.
+
+The recipes are written by AI and nobody has tested them, so check them before you cook, above all for allergies and cooking temperatures.
 
 ## License
 
-This project is licensed under the [GNU General Public License v3.0](LICENSE).
-
-### Third-Party Licenses
-
-- [Next.js](https://github.com/vercel/next.js/blob/canary/license.md) - MIT License
-- [React](https://github.com/facebook/react/blob/main/LICENSE) - MIT License
-- [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss/blob/master/LICENSE) - MIT License
-- [Google Generative AI SDK](https://github.com/google-gemini/generative-ai-js/blob/main/LICENSE) - Apache License 2.0
-- [Supabase JS](https://github.com/supabase/supabase-js/blob/master/LICENSE) - MIT License
-- Social media icons by [Flaticon](https://www.flaticon.com/)
-
+[GNU General Public License v3.0](LICENSE)
 
 Copyright (c) 2023-2026 Moga Vlad-Mihai
